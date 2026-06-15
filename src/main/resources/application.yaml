@@ -1,0 +1,47 @@
+spring:
+  application:
+    name: washtrack-backend
+
+  datasource:
+    url: jdbc:mysql://localhost:3306/washtrack?createDatabaseIfNotExist=true&useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true
+    username: ${DB_USERNAME:root}
+    password: ${DB_PASSWORD:root@123}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: false
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.MySQLDialect
+        format_sql: true
+
+  servlet:
+    multipart:
+      enabled: true
+      max-file-size: 10MB
+      max-request-size: 15MB
+
+server:
+  port: 8080
+  servlet:
+    context-path: /api
+
+app:
+  jwt:
+    secret: ${JWT_SECRET:change-me-please-use-a-very-long-random-base64-secret-key-here-min-256-bit}
+    expiration-ms: 86400000   # 24 hours
+  cors:
+    allowed-origins: ${CORS_ORIGINS:http://localhost:5173,http://localhost:3000,http://localhost:3001}
+  storage:
+    gcs:
+      bucket: ${GCS_BUCKET:washtrack-app}
+      project-id: ${GCS_PROJECT_ID:}
+      credentials-path: ${GCS_CREDENTIALS_PATH:}
+      public-base-url: ${GCS_PUBLIC_BASE_URL:https://storage.googleapis.com}
+
+logging:
+  level:
+    com.washtrack: INFO
+    org.springframework.security: INFO

@@ -1,0 +1,19 @@
+package com.washtrack.app.security;
+
+import com.washtrack.app.model.*;
+import com.washtrack.app.repository.*;
+import com.washtrack.app.dto.*;
+
+import lombok.Getter;
+import lombok.Setter;
+import org.springframework.boot.context.properties.ConfigurationProperties;
+import org.springframework.stereotype.Component;
+
+@Getter
+@Setter
+@Component
+@ConfigurationProperties(prefix = "app.jwt")
+public class JwtProperties {
+    private String secret;
+    private long expirationMs;
+}

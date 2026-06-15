@@ -1,0 +1,1364 @@
+{
+  "info": {
+    "name": "WashTrack API",
+    "_postman_id": "washtrack-api-collection",
+    "description": "Complete API collection for WashTrack Backend - Multi-Tenant Vehicle Wash Management System",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "token",
+      "value": ""
+    }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [""]
+      }
+    }
+  ],
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var jsonData = pm.response.json();",
+                  "if (jsonData.data && jsonData.data.token) {",
+                  "    pm.collectionVariables.set('token', jsonData.data.token);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {"type": "noauth"},
+            "method": "POST",
+            "header": [
+              {"key": "Content-Type", "value": "application/json"}
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@washtrack.com\",\n  \"password\": \"admin123\"\n}"
+            },
+            "url": "{{baseUrl}}/auth/login"
+          }
+        },
+        {
+          "name": "Get Current User",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/auth/me"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Public (No Auth)",
+      "item": [
+        {
+          "name": "List Companies",
+          "request": {
+            "auth": {"type": "noauth"},
+            "method": "GET",
+            "url": "{{baseUrl}}/public/companies"
+          }
+        },
+        {
+          "name": "List Societies for Company",
+          "request": {
+            "auth": {"type": "noauth"},
+            "method": "GET",
+            "url": "{{baseUrl}}/public/companies/1/societies"
+          }
+        },
+        {
+          "name": "List Wings for Society",
+          "request": {
+            "auth": {"type": "noauth"},
+            "method": "GET",
+            "url": "{{baseUrl}}/public/societies/1/wings"
+          }
+        },
+        {
+          "name": "List Plans for Society",
+          "request": {
+            "auth": {"type": "noauth"},
+            "method": "GET",
+            "url": "{{baseUrl}}/public/plans/1"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Super Admin",
+      "description": "SUPER_ADMIN role required",
+      "item": [
+        {
+          "name": "Create Company",
+          "request": {
+            "method": "POST",
+            "header": [
+              {"key": "Content-Type", "value": "application/json"}
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"ABC Car Wash Services\",\n  \"code\": \"ABC001\",\n  \"address\": \"123 Main Street\",\n  \"city\": \"Mumbai\",\n  \"state\": \"Maharashtra\",\n  \"pincode\": \"400001\",\n  \"phone\": \"9876543210\",\n  \"email\": \"contact@abcwash.com\",\n  \"gstNumber\": \"27AABCU9603R1ZM\",\n  \"plan\": \"BASIC\",\n  \"maxSocieties\": 10,\n  \"maxCustomers\": 500,\n  \"maxCleaners\": 50\n}"
+            },
+            "url": "{{baseUrl}}/super-admin/companies"
+          }
+        },
+        {
+          "name": "List All Companies",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/super-admin/companies"
+          }
+        },
+        {
+          "name": "Get Company by ID",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/super-admin/companies/1"
+          }
+        },
+        {
+          "name": "Update Company",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {"key": "Content-Type", "value": "application/json"}
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"ABC Car Wash Services Updated\",\n  \"code\": \"ABC001\",\n  \"address\": \"456 New Street\",\n  \"city\": \"Mumbai\",\n  \"state\": \"Maharashtra\",\n  \"pincode\": \"400002\",\n  \"phone\": \"9876543211\",\n  \"email\": \"info@abcwash.com\",\n  \"plan\": \"PREMIUM\",\n  \"maxSocieties\": 20,\n  \"maxCustomers\": 1000,\n  \"maxCleaners\": 100\n}"
+            },
+            "url": "{{baseUrl}}/super-admin/companies/1"
+          }
+        },
+        {
+          "name": "Delete Company",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/super-admin/companies/1"
+          }
+        },
+        {
+          "name": "Create Company Admin",
+          "request": {
+            "method": "POST",
+            "header": [
+              {"key": "Content-Type", "value": "application/json"}
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"companyId\": 1,\n  \"name\": \"John Admin\",\n  \"email\": \"john@abcwash.com\",\n  \"phone\": \"9876543212\",\n  \"password\": \"admin123\"\n}"
+            },
+            "url": "{{baseUrl}}/super-admin/companies/1/admin"
+          }
+        },
+        {
+          "name": "Super Admin Dashboard",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/super-admin/dashboard"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Company Admin Dashboard",
+      "description": "SUPER_ADMIN or COMPANY_ADMIN role required",
+      "item": [
+        {
+          "name": "Get Company Dashboard",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/admin/dashboard?companyId=1",
+              "host": ["{{baseUrl}}"],
+              "path": ["admin", "dashboard"],
+              "query": [
+                {"key": "companyId", "value": "1"}
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Societies",
+      "item": [
+        {
+          "name": "List Societies",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/societies?companyId=1",
+              "host": ["{{baseUrl}}"],
+              "path": ["societies"],
+              "query": [
+                {"key": "companyId", "value": "1"}
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Society by ID",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/societies/1"
+          }
+        },
+        {
+          "name": "Create Society",
+          "request": {
+            "method": "POST",
+            "header": [
+              {"key": "Content-Type", "value": "application/json"}
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"companyId\": 1,\n  \"name\": \"Green Valley Apartments\",\n  \"address\": \"Plot 45, Sector 12\",\n  \"city\": \"Mumbai\",\n  \"pincode\": \"400076\",\n  \"contactPerson\": \"Mr. Sharma\",\n  \"contactPhone\": \"9876543213\"\n}"
+            },
+            "url": "{{baseUrl}}/societies"
+          }
+        },
+        {
+          "name": "Update Society",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {"key": "Content-Type", "value": "application/json"}
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"companyId\": 1,\n  \"name\": \"Green Valley Apartments Updated\",\n  \"address\": \"Plot 45, Sector 12\",\n  \"city\": \"Mumbai\",\n  \"pincode\": \"400076\",\n  \"contactPerson\": \"Mr. Sharma\",\n  \"contactPhone\": \"9876543213\"\n}"
+            },
+            "url": "{{baseUrl}}/societies/1"
+          }
+        },
+        {
+          "name": "Delete Society",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/societies/1"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Wings",
+      "description": "SUPER_ADMIN or COMPANY_ADMIN role required",
+      "item": [
+        {
+          "name": "List Wings by Society",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/wings?societyId=1",
+              "host": ["{{baseUrl}}"],
+              "path": ["wings"],
+              "query": [
+                {"key": "societyId", "value": "1"}
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Wing by ID",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/wings/1"
+          }
+        },
+        {
+          "name": "Create Wing",
+          "request": {
+            "method": "POST",
+            "header": [
+              {"key": "Content-Type", "value": "application/json"}
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"societyId\": 1,\n  \"name\": \"A Wing\",\n  \"totalFloors\": 10,\n  \"flatsPerFloor\": 4\n}"
+            },
+            "url": "{{baseUrl}}/wings"
+          }
+        },
+        {
+          "name": "Update Wing",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {"key": "Content-Type", "value": "application/json"}
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"societyId\": 1,\n  \"name\": \"A Wing Updated\",\n  \"totalFloors\": 12,\n  \"flatsPerFloor\": 4\n}"
+            },
+            "url": "{{baseUrl}}/wings/1"
+          }
+        },
+        {
+          "name": "Delete Wing",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/wings/1"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Plans",
+      "description": "Plan management for subscription services",
+      "item": [
+        {
+          "name": "List Plans",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/plans?companyId=1",
+              "host": ["{{baseUrl}}"],
+              "path": ["plans"],
+              "query": [
+                {"key": "companyId", "value": "1"}
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Plan by ID",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/plans/1"
+          }
+        },
+        {
+          "name": "Create Daily Plan",
+          "request": {
+            "method": "POST",
+            "header": [
+              {"key": "Content-Type", "value": "application/json"}
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"companyId\": 1,\n  \"name\": \"Daily Wash Plan\",\n  \"type\": \"DAILY\",\n  \"description\": \"Daily car wash service - every day\",\n  \"washDaysPerMonth\": 30,\n  \"durationDays\": 30,\n  \"basePrice\": 999.00\n}"
+            },
+            "url": "{{baseUrl}}/plans"
+          }
+        },
+        {
+          "name": "Create Alternate Day Plan",
+          "request": {
+            "method": "POST",
+            "header": [
+              {"key": "Content-Type", "value": "application/json"}
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"companyId\": 1,\n  \"name\": \"Alternate Day Plan\",\n  \"type\": \"ALTERNATE_DAY\",\n  \"description\": \"Car wash every alternate day\",\n  \"washDaysPerMonth\": 15,\n  \"durationDays\": 30,\n  \"basePrice\": 699.00\n}"
+            },
+            "url": "{{baseUrl}}/plans"
+          }
+        },
+        {
+          "name": "Create Weekly Plan",
+          "request": {
+            "method": "POST",
+            "header": [
+              {"key": "Content-Type", "value": "application/json"}
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"companyId\": 1,\n  \"name\": \"Weekly MWF Plan\",\n  \"type\": \"WEEKLY\",\n  \"description\": \"Car wash on Monday, Wednesday, Friday\",\n  \"washDaysPerMonth\": 12,\n  \"durationDays\": 30,\n  \"washDays\": [\"MONDAY\", \"WEDNESDAY\", \"FRIDAY\"],\n  \"basePrice\": 599.00\n}"
+            },
+            "url": "{{baseUrl}}/plans"
+          }
+        },
+        {
+          "name": "Create Custom Plan",
+          "request": {
+            "method": "POST",
+            "header": [
+              {"key": "Content-Type", "value": "application/json"}
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"companyId\": 1,\n  \"name\": \"Custom 3-Day Plan\",\n  \"type\": \"CUSTOM\",\n  \"description\": \"Car wash every 3rd day\",\n  \"washDaysPerMonth\": 10,\n  \"customDaysInterval\": 3,\n  \"durationDays\": 30,\n  \"basePrice\": 499.00\n}"
+            },
+            "url": "{{baseUrl}}/plans"
+          }
+        },
+        {
+          "name": "Update Plan",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {"key": "Content-Type", "value": "application/json"}
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"companyId\": 1,\n  \"name\": \"Daily Wash Plan Premium\",\n  \"type\": \"DAILY\",\n  \"description\": \"Premium daily car wash service\",\n  \"washDaysPerMonth\": 30,\n  \"durationDays\": 30,\n  \"basePrice\": 1199.00\n}"
+            },
+            "url": "{{baseUrl}}/plans/1"
+          }
+        },
+        {
+          "name": "Delete Plan (SUPER_ADMIN only)",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/plans/1"
+          }
+        },
+        {
+          "name": "Set Plan Pricing - Four Wheeler",
+          "request": {
+            "method": "POST",
+            "header": [
+              {"key": "Content-Type", "value": "application/json"}
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"societyId\": 1,\n  \"vehicleType\": \"FOUR_WHEELER\",\n  \"price\": 1099.00\n}"
+            },
+            "url": "{{baseUrl}}/plans/1/pricing"
+          }
+        },
+        {
+          "name": "Set Plan Pricing - Two Wheeler",
+          "request": {
+            "method": "POST",
+            "header": [
+              {"key": "Content-Type", "value": "application/json"}
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"societyId\": 1,\n  \"vehicleType\": \"TWO_WHEELER\",\n  \"price\": 399.00\n}"
+            },
+            "url": "{{baseUrl}}/plans/1/pricing"
+          }
+        },
+        {
+          "name": "Get Plan Pricing",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/plans/1/pricing"
+          }
+        },
+        {
+          "name": "Get Available Plans for Society",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/plans/available?societyId=1",
+              "host": ["{{baseUrl}}"],
+              "path": ["plans", "available"],
+              "query": [
+                {"key": "societyId", "value": "1"}
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Subscriptions",
+      "description": "Customer subscription management",
+      "item": [
+        {
+          "name": "List Subscriptions",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/subscriptions?companyId=1",
+              "host": ["{{baseUrl}}"],
+              "path": ["subscriptions"],
+              "query": [
+                {"key": "companyId", "value": "1"}
+              ]
+            }
+          }
+        },
+        {
+          "name": "List Subscriptions by Customer",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/subscriptions?customerId=1",
+              "host": ["{{baseUrl}}"],
+              "path": ["subscriptions"],
+              "query": [
+                {"key": "customerId", "value": "1"}
+              ]
+            }
+          }
+        },
+        {
+          "name": "List Subscriptions by Vehicle",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/subscriptions?vehicleId=1",
+              "host": ["{{baseUrl}}"],
+              "path": ["subscriptions"],
+              "query": [
+                {"key": "vehicleId", "value": "1"}
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Subscription by ID",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/subscriptions/1"
+          }
+        },
+        {
+          "name": "Create Subscription",
+          "request": {
+            "method": "POST",
+            "header": [
+              {"key": "Content-Type", "value": "application/json"}
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customerId\": 1,\n  \"vehicleId\": 1,\n  \"planId\": 1,\n  \"startDate\": \"2024-02-01\"\n}"
+            },
+            "url": "{{baseUrl}}/subscriptions"
+          }
+        },
+        {
+          "name": "Pause Subscription",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/subscriptions/1/pause"
+          }
+        },
+        {
+          "name": "Resume Subscription",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/subscriptions/1/resume"
+          }
+        },
+        {
+          "name": "Cancel Subscription",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/subscriptions/1/cancel"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Service Requests",
+      "description": "Customer service request workflow",
+      "item": [
+        {
+          "name": "List Service Requests",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/service-requests?companyId=1",
+              "host": ["{{baseUrl}}"],
+              "path": ["service-requests"],
+              "query": [
+                {"key": "companyId", "value": "1"}
+              ]
+            }
+          }
+        },
+        {
+          "name": "List Pending Requests",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/service-requests?companyId=1&status=PENDING",
+              "host": ["{{baseUrl}}"],
+              "path": ["service-requests"],
+              "query": [
+                {"key": "companyId", "value": "1"},
+                {"key": "status", "value": "PENDING"}
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Service Request by ID",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/service-requests/1"
+          }
+        },
+        {
+          "name": "Create Request - New Service",
+          "request": {
+            "method": "POST",
+            "header": [
+              {"key": "Content-Type", "value": "application/json"}
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"vehicleId\": 1,\n  \"companyId\": 1,\n  \"requestedPlanId\": 1,\n  \"requestType\": \"NEW_SERVICE\",\n  \"note\": \"Please start service from next Monday\"\n}"
+            },
+            "url": "{{baseUrl}}/service-requests"
+          }
+        },
+        {
+          "name": "Create Request - Plan Change",
+          "request": {
+            "method": "POST",
+            "header": [
+              {"key": "Content-Type", "value": "application/json"}
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"vehicleId\": 1,\n  \"companyId\": 1,\n  \"requestedPlanId\": 2,\n  \"requestType\": \"PLAN_CHANGE\",\n  \"note\": \"Want to upgrade to daily plan\"\n}"
+            },
+            "url": "{{baseUrl}}/service-requests"
+          }
+        },
+        {
+          "name": "Create Request - Pause Service",
+          "request": {
+            "method": "POST",
+            "header": [
+              {"key": "Content-Type", "value": "application/json"}
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"vehicleId\": 1,\n  \"companyId\": 1,\n  \"requestType\": \"PAUSE\",\n  \"note\": \"Going on vacation for 2 weeks\"\n}"
+            },
+            "url": "{{baseUrl}}/service-requests"
+          }
+        },
+        {
+          "name": "Create Request - Resume Service",
+          "request": {
+            "method": "POST",
+            "header": [
+              {"key": "Content-Type", "value": "application/json"}
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"vehicleId\": 1,\n  \"companyId\": 1,\n  \"requestType\": \"RESUME\",\n  \"note\": \"Back from vacation, please resume\"\n}"
+            },
+            "url": "{{baseUrl}}/service-requests"
+          }
+        },
+        {
+          "name": "Create Request - Cancel Service",
+          "request": {
+            "method": "POST",
+            "header": [
+              {"key": "Content-Type", "value": "application/json"}
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"vehicleId\": 1,\n  \"companyId\": 1,\n  \"requestType\": \"CANCEL\",\n  \"note\": \"Selling the car\"\n}"
+            },
+            "url": "{{baseUrl}}/service-requests"
+          }
+        },
+        {
+          "name": "Approve Request & Assign Cleaner",
+          "request": {
+            "method": "POST",
+            "header": [
+              {"key": "Content-Type", "value": "application/json"}
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"approved\": true,\n  \"assignedCleanerId\": 1,\n  \"note\": \"Approved. Cleaner Raju will be assigned.\"\n}"
+            },
+            "url": "{{baseUrl}}/service-requests/1/approve"
+          }
+        },
+        {
+          "name": "Reject Request",
+          "request": {
+            "method": "POST",
+            "header": [
+              {"key": "Content-Type", "value": "application/json"}
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"approved\": false,\n  \"rejectionReason\": \"No cleaners available in your area currently. Please try after 1 week.\"\n}"
+            },
+            "url": "{{baseUrl}}/service-requests/1/approve"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Admins",
+      "item": [
+        {
+          "name": "List Admins",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/admins"
+          }
+        },
+        {
+          "name": "Get Admin by ID",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/admins/1"
+          }
+        },
+        {
+          "name": "Create Admin",
+          "request": {
+            "method": "POST",
+            "header": [
+              {"key": "Content-Type", "value": "application/json"}
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"companyId\": 1,\n  \"name\": \"John Admin\",\n  \"email\": \"john@washtrack.com\",\n  \"phone\": \"9876543210\",\n  \"password\": \"password123\",\n  \"role\": \"COMPANY_ADMIN\",\n  \"status\": \"ACTIVE\",\n  \"societyIds\": [1]\n}"
+            },
+            "url": "{{baseUrl}}/admins"
+          }
+        },
+        {
+          "name": "Update Admin",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {"key": "Content-Type", "value": "application/json"}
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"companyId\": 1,\n  \"name\": \"John Admin Updated\",\n  \"email\": \"john@washtrack.com\",\n  \"phone\": \"9876543210\",\n  \"role\": \"COMPANY_ADMIN\",\n  \"status\": \"ACTIVE\",\n  \"societyIds\": [1, 2]\n}"
+            },
+            "url": "{{baseUrl}}/admins/1"
+          }
+        },
+        {
+          "name": "Delete Admin",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/admins/1"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Customers",
+      "item": [
+        {
+          "name": "List Customers",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/customers?companyId=1&societyId=1",
+              "host": ["{{baseUrl}}"],
+              "path": ["customers"],
+              "query": [
+                {"key": "companyId", "value": "1"},
+                {"key": "societyId", "value": "1"}
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Customer by ID",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/customers/1"
+          }
+        },
+        {
+          "name": "Create Customer",
+          "request": {
+            "method": "POST",
+            "header": [
+              {"key": "Content-Type", "value": "application/json"}
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"companyId\": 1,\n  \"societyId\": 1,\n  \"wingId\": 1,\n  \"name\": \"Rahul Sharma\",\n  \"phone\": \"9876543210\",\n  \"email\": \"rahul@example.com\",\n  \"flatNo\": \"A-101\",\n  \"parkingNo\": \"P-15\",\n  \"status\": \"ACTIVE\"\n}"
+            },
+            "url": "{{baseUrl}}/customers"
+          }
+        },
+        {
+          "name": "Update Customer",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {"key": "Content-Type", "value": "application/json"}
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"companyId\": 1,\n  \"societyId\": 1,\n  \"wingId\": 1,\n  \"name\": \"Rahul Sharma Updated\",\n  \"phone\": \"9876543210\",\n  \"email\": \"rahul@example.com\",\n  \"flatNo\": \"A-102\",\n  \"parkingNo\": \"P-16\",\n  \"status\": \"ACTIVE\"\n}"
+            },
+            "url": "{{baseUrl}}/customers/1"
+          }
+        },
+        {
+          "name": "Delete Customer",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/customers/1"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Cleaners",
+      "item": [
+        {
+          "name": "List Cleaners",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/cleaners?companyId=1",
+              "host": ["{{baseUrl}}"],
+              "path": ["cleaners"],
+              "query": [
+                {"key": "companyId", "value": "1"}
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Cleaner by ID",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/cleaners/1"
+          }
+        },
+        {
+          "name": "Create Cleaner",
+          "request": {
+            "method": "POST",
+            "header": [
+              {"key": "Content-Type", "value": "application/json"}
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"companyId\": 1,\n  \"name\": \"Ramesh Kumar\",\n  \"phone\": \"9876543210\",\n  \"email\": \"ramesh@example.com\",\n  \"address\": \"123 Worker Colony\",\n  \"aadharNumber\": \"123456789012\",\n  \"panNumber\": \"ABCDE1234F\",\n  \"bankAccountNumber\": \"1234567890\",\n  \"ifscCode\": \"SBIN0001234\",\n  \"bankName\": \"State Bank of India\",\n  \"dailyWage\": 500,\n  \"status\": \"ACTIVE\",\n  \"societyIds\": [1]\n}"
+            },
+            "url": "{{baseUrl}}/cleaners"
+          }
+        },
+        {
+          "name": "Update Cleaner",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {"key": "Content-Type", "value": "application/json"}
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"companyId\": 1,\n  \"name\": \"Ramesh Kumar Updated\",\n  \"phone\": \"9876543210\",\n  \"email\": \"ramesh@example.com\",\n  \"address\": \"456 Worker Colony\",\n  \"dailyWage\": 550,\n  \"status\": \"ACTIVE\",\n  \"societyIds\": [1, 2]\n}"
+            },
+            "url": "{{baseUrl}}/cleaners/1"
+          }
+        },
+        {
+          "name": "Update Cleaner Payroll",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {"key": "Content-Type", "value": "application/json"}
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"month\": \"2024-01\",\n  \"paid\": true\n}"
+            },
+            "url": "{{baseUrl}}/cleaners/1/payroll"
+          }
+        },
+        {
+          "name": "Delete Cleaner",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/cleaners/1"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Vehicles",
+      "item": [
+        {
+          "name": "List Vehicles",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/vehicles?customerId=1&companyId=1",
+              "host": ["{{baseUrl}}"],
+              "path": ["vehicles"],
+              "query": [
+                {"key": "customerId", "value": "1"},
+                {"key": "companyId", "value": "1"}
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Vehicle by ID",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/vehicles/1"
+          }
+        },
+        {
+          "name": "Create Four Wheeler",
+          "request": {
+            "method": "POST",
+            "header": [
+              {"key": "Content-Type", "value": "application/json"}
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"companyId\": 1,\n  \"customerId\": 1,\n  \"regNumber\": \"MH01AB1234\",\n  \"vehicleType\": \"FOUR_WHEELER\",\n  \"make\": \"Honda\",\n  \"model\": \"City\",\n  \"color\": \"White\",\n  \"status\": \"ACTIVE\"\n}"
+            },
+            "url": "{{baseUrl}}/vehicles"
+          }
+        },
+        {
+          "name": "Create Two Wheeler",
+          "request": {
+            "method": "POST",
+            "header": [
+              {"key": "Content-Type", "value": "application/json"}
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"companyId\": 1,\n  \"customerId\": 1,\n  \"regNumber\": \"MH01CD5678\",\n  \"vehicleType\": \"TWO_WHEELER\",\n  \"make\": \"Honda\",\n  \"model\": \"Activa\",\n  \"color\": \"Black\",\n  \"status\": \"ACTIVE\"\n}"
+            },
+            "url": "{{baseUrl}}/vehicles"
+          }
+        },
+        {
+          "name": "Update Vehicle",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {"key": "Content-Type", "value": "application/json"}
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"companyId\": 1,\n  \"customerId\": 1,\n  \"regNumber\": \"MH01AB1234\",\n  \"vehicleType\": \"FOUR_WHEELER\",\n  \"make\": \"Honda\",\n  \"model\": \"City ZX\",\n  \"color\": \"Silver\",\n  \"status\": \"ACTIVE\"\n}"
+            },
+            "url": "{{baseUrl}}/vehicles/1"
+          }
+        },
+        {
+          "name": "Delete Vehicle",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/vehicles/1"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Assignments",
+      "item": [
+        {
+          "name": "List Assignments",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/assignments?cleanerId=1&societyId=1",
+              "host": ["{{baseUrl}}"],
+              "path": ["assignments"],
+              "query": [
+                {"key": "cleanerId", "value": "1"},
+                {"key": "societyId", "value": "1"}
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Assignment by ID",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/assignments/1"
+          }
+        },
+        {
+          "name": "Create Assignment",
+          "request": {
+            "method": "POST",
+            "header": [
+              {"key": "Content-Type", "value": "application/json"}
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"cleanerId\": 1,\n  \"vehicleId\": 1,\n  \"active\": true\n}"
+            },
+            "url": "{{baseUrl}}/assignments"
+          }
+        },
+        {
+          "name": "Update Assignment",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {"key": "Content-Type", "value": "application/json"}
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"cleanerId\": 2,\n  \"vehicleId\": 1,\n  \"active\": true\n}"
+            },
+            "url": "{{baseUrl}}/assignments/1"
+          }
+        },
+        {
+          "name": "Delete Assignment",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/assignments/1"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Attendance",
+      "item": [
+        {
+          "name": "List Attendance",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/attendance?date=2024-01-15&companyId=1&societyId=1",
+              "host": ["{{baseUrl}}"],
+              "path": ["attendance"],
+              "query": [
+                {"key": "date", "value": "2024-01-15"},
+                {"key": "companyId", "value": "1"},
+                {"key": "societyId", "value": "1"}
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Attendance by ID",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/attendance/1"
+          }
+        },
+        {
+          "name": "Get Vehicle Attendance History",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/attendance/history/vehicle/1?start=2024-01-01&end=2024-01-31",
+              "host": ["{{baseUrl}}"],
+              "path": ["attendance", "history", "vehicle", "1"],
+              "query": [
+                {"key": "start", "value": "2024-01-01"},
+                {"key": "end", "value": "2024-01-31"}
+              ]
+            }
+          }
+        },
+        {
+          "name": "Record Attendance - Present",
+          "request": {
+            "method": "POST",
+            "header": [
+              {"key": "Content-Type", "value": "application/json"}
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"vehicleId\": 1,\n  \"cleanerId\": 1,\n  \"companyId\": 1,\n  \"date\": \"2024-01-15\",\n  \"status\": \"PRESENT\",\n  \"note\": \"Completed on time\",\n  \"startTime\": \"08:30:00\",\n  \"locationLat\": 19.0760,\n  \"locationLng\": 72.8777,\n  \"locationAddress\": \"Tower A, Green Valley\"\n}"
+            },
+            "url": "{{baseUrl}}/attendance"
+          }
+        },
+        {
+          "name": "Record Attendance - Absent",
+          "request": {
+            "method": "POST",
+            "header": [
+              {"key": "Content-Type", "value": "application/json"}
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"vehicleId\": 1,\n  \"cleanerId\": 1,\n  \"companyId\": 1,\n  \"date\": \"2024-01-15\",\n  \"status\": \"ABSENT\",\n  \"note\": \"Customer not available\"\n}"
+            },
+            "url": "{{baseUrl}}/attendance"
+          }
+        },
+        {
+          "name": "Delete Attendance",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/attendance/1"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Billing",
+      "item": [
+        {
+          "name": "List Bills",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/bills?companyId=1&societyId=1&month=2024-01",
+              "host": ["{{baseUrl}}"],
+              "path": ["bills"],
+              "query": [
+                {"key": "companyId", "value": "1"},
+                {"key": "societyId", "value": "1"},
+                {"key": "month", "value": "2024-01"}
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Bill by ID",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/bills/1"
+          }
+        },
+        {
+          "name": "Generate Bills",
+          "request": {
+            "method": "POST",
+            "header": [
+              {"key": "Content-Type", "value": "application/json"}
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"companyId\": 1,\n  \"societyId\": 1,\n  \"month\": \"2024-01\",\n  \"dueInDays\": 15\n}"
+            },
+            "url": "{{baseUrl}}/bills/generate"
+          }
+        },
+        {
+          "name": "Apply Adjustment",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {"key": "Content-Type", "value": "application/json"}
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"adjustment\": -100,\n  \"adjustmentNote\": \"Discount for early payment\"\n}"
+            },
+            "url": "{{baseUrl}}/bills/1/adjustment"
+          }
+        },
+        {
+          "name": "Mark Bill Delivered",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/bills/1/mark-delivered"
+          }
+        },
+        {
+          "name": "Delete Bill",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/bills/1"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Payments",
+      "item": [
+        {
+          "name": "List Payments",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/payments?billId=1&companyId=1",
+              "host": ["{{baseUrl}}"],
+              "path": ["payments"],
+              "query": [
+                {"key": "billId", "value": "1"},
+                {"key": "companyId", "value": "1"}
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Payment by ID",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/payments/1"
+          }
+        },
+        {
+          "name": "Record Payment - UPI",
+          "request": {
+            "method": "POST",
+            "header": [
+              {"key": "Content-Type", "value": "application/json"}
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"billId\": 1,\n  \"amount\": 999.00,\n  \"method\": \"UPI\",\n  \"reference\": \"UPI123456789\",\n  \"status\": \"SUCCESS\",\n  \"paidAt\": \"2024-01-20T10:30:00Z\"\n}"
+            },
+            "url": "{{baseUrl}}/payments"
+          }
+        },
+        {
+          "name": "Record Payment - Cash",
+          "request": {
+            "method": "POST",
+            "header": [
+              {"key": "Content-Type", "value": "application/json"}
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"billId\": 1,\n  \"amount\": 999.00,\n  \"method\": \"CASH\",\n  \"reference\": \"Collected by Raju\",\n  \"status\": \"SUCCESS\",\n  \"paidAt\": \"2024-01-20T10:30:00Z\"\n}"
+            },
+            "url": "{{baseUrl}}/payments"
+          }
+        },
+        {
+          "name": "Delete Payment",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/payments/1"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Notifications",
+      "item": [
+        {
+          "name": "List Notifications",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/notifications?page=0&size=20",
+              "host": ["{{baseUrl}}"],
+              "path": ["notifications"],
+              "query": [
+                {"key": "page", "value": "0"},
+                {"key": "size", "value": "20"}
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Unread Count",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/notifications/unread-count"
+          }
+        },
+        {
+          "name": "Mark as Read",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/notifications/1/read"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reports",
+      "item": [
+        {
+          "name": "Monthly Report",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/reports/monthly?month=2024-01&companyId=1&societyId=1",
+              "host": ["{{baseUrl}}"],
+              "path": ["reports", "monthly"],
+              "query": [
+                {"key": "month", "value": "2024-01"},
+                {"key": "companyId", "value": "1"},
+                {"key": "societyId", "value": "1"}
+              ]
+            }
+          }
+        },
+        {
+          "name": "Attendance by Society",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/reports/attendance-by-society?month=2024-01&companyId=1&societyId=1",
+              "host": ["{{baseUrl}}"],
+              "path": ["reports", "attendance-by-society"],
+              "query": [
+                {"key": "month", "value": "2024-01"},
+                {"key": "companyId", "value": "1"},
+                {"key": "societyId", "value": "1"}
+              ]
+            }
+          }
+        },
+        {
+          "name": "Cleaner Payroll",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/reports/cleaner-payroll?month=2024-01&companyId=1",
+              "host": ["{{baseUrl}}"],
+              "path": ["reports", "cleaner-payroll"],
+              "query": [
+                {"key": "month", "value": "2024-01"},
+                {"key": "companyId", "value": "1"}
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "File Upload",
+      "item": [
+        {
+          "name": "Upload File",
+          "request": {
+            "method": "POST",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {"key": "file", "type": "file", "src": ""},
+                {"key": "folder", "value": "vehicles", "type": "text"},
+                {"key": "fileName", "value": "", "type": "text"}
+              ]
+            },
+            "url": "{{baseUrl}}/files/upload"
+          }
+        }
+      ]
+    }
+  ]
+}
